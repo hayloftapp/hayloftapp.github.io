@@ -61,7 +61,11 @@ footer a{color:var(--accent)}
     <div id="formWrap">
       <h2>Get early access</h2>
       <p class="muted">Be first to know when Hayloft launches on the App Store.</p>
-      <form id="waitlist" novalidate>
+      <form id="waitlist" action="https://formsubmit.co/hayloft.horsecare@yahoo.com" method="POST">
+        <input type="hidden" name="_subject" value="New Hayloft waitlist signup">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" value="https://kileyhayes.github.io/hayloft/thanks.html">
         <div class="row">
           <label for="email">Email</label>
           <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
@@ -69,7 +73,7 @@ footer a{color:var(--accent)}
         <div class="row">
           <label for="horses">How many horses? <span style="font-weight:400;color:var(--sub)">(optional)</span></label>
           <select id="horses" name="horses">
-            <option value="">Choose…</option>
+            <option value="not said">Choose…</option>
             <option>1</option><option>2</option><option>3–5</option><option>6+</option><option>None yet</option>
           </select>
         </div>
@@ -100,46 +104,23 @@ footer a{color:var(--accent)}
 <footer>© 2026 Hayloft · Private by design: no account, no ads, no tracking.<br>Follow <a href="https://www.instagram.com/hayloft.app/">@hayloft.app</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="support.html">Support</a></footer>
 
 <script>
-// Signups are delivered by FormSubmit (formsubmit.co) as an email to the owner.
-const ENDPOINT = "https://formsubmit.co/ajax/hayloft.horsecare@yahoo.com";
 const form = document.getElementById("waitlist");
 const btn = document.getElementById("submit");
 const err = document.getElementById("err");
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
+form.addEventListener("submit", (e) => {
   err.style.display = "none";
   const email = form.email.value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    e.preventDefault();
     err.textContent = "Please enter a valid email address.";
     err.style.display = "block";
     return;
   }
-  if (form._honey.value) return;
+  if (form._honey.value) { e.preventDefault(); return; }
   btn.disabled = true;
   btn.textContent = "Joining…";
-  try {
-    const res = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({
-        email,
-        horses: form.horses.value || "not said",
-        _subject: "🐴 New Hayloft waitlist signup",
-        _template: "table",
-        _replyto: email
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || String(data.success) !== "true") throw new Error(data.message || "failed");
-    document.getElementById("formWrap").style.display = "none";
-    document.getElementById("done").style.display = "block";
-  } catch (x) {
-    err.textContent = "Something went wrong. Please try again in a moment.";
-    err.style.display = "block";
-    btn.disabled = false;
-    btn.textContent = "Notify me at launch";
-  }
 });
+window.addEventListener("pageshow", () => { btn.disabled = false; btn.textContent = "Notify me at launch"; });
 </script>
 </body>
 </html>
